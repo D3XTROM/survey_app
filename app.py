@@ -5,15 +5,22 @@ import pandas as pd
 import plotly.express as px
 from datetime import datetime
 import os
-
-KEY_PATH = os.getenv("FIREBASE_KEY", "serviceAccountKey.json")
+import json
 
 if not firebase_admin._apps:
-    if not os.path.exists(KEY_PATH):
-        st.error("Ошибка: файл serviceAccountKey.json не найден.")
-        st.stop()
-    cred = credentials.Certificate(KEY_PATH)
-    firebase_admin.initialize_app(cred)
+    try:
+        key_json = st.secrets["FIREBASE_KEY"]
+        cred_dict = json.loads(key_json)
+        cred = credentials.Certificate(cred_dict)
+        firebase_admin.initialize_app(cred)
+    except Exception:
+        key_path = os.getenv("FIREBASE_KEY", "serviceAccountKey.json")
+        if os.path.exists(key_path):
+            cred = credentials.Certificate(key_path)
+            firebase_admin.initialize_app(cred)
+        else:
+            st.error("Ошибка: файл serviceAccountKey.json не найден, и секреты не настроены.")
+            st.stop()
 
 db = firestore.client()
 
