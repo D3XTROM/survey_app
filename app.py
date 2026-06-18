@@ -140,7 +140,7 @@ with st.form("survey_form"):
 
 if submitted:
     if not q3:
-        st.warning("Пожалуйста, укажите город (вопрос 3).")
+        st.warning("Пожалуйста, укажите ваш город (вопрос 3).")
     else:
         record = {
             "age": int(q1),
